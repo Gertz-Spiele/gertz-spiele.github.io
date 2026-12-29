@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
+<title>Hehlersache</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2321140b'/%3E%3Cpath d='M16 4 27 10 16 16 5 10zM5 10l11 6v12L5 22zM27 10l-11 6v12l11-6z' fill='%23f0bd4b' stroke='%2321140b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css">
+<style>
+#tor{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr);background:#000}
+#tor .szene{background:url(szene.webp) 50% 40%/cover;box-shadow:inset -120px 0 120px -40px #000}
+#tor .form{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:40px clamp(22px,5vw,80px)}
+#tor h1{font-size:clamp(44px,5vw,70px);font-weight:800;color:#f7cf73;letter-spacing:-.02em}
+#tor form{display:grid;gap:12px;margin-top:14px}#tor input[type=text]{font-size:21px;letter-spacing:.03em;min-height:58px;text-transform:uppercase}
+#tor .m{display:flex;gap:12px;align-items:center;font-weight:500}#tor .f{margin-top:30px;font-size:16px;color:var(--matt)}#tor .f a{color:inherit}
+@media(max-width:860px){#tor{grid-template-columns:1fr;grid-template-rows:42vh auto}#tor .szene{box-shadow:inset 0 -90px 80px -20px #000}#tor .form{justify-content:start;padding-top:10px}}
+</style>
+</head>
+<body>
+<div id="app"><main id="tor"><div class="szene" role="img" aria-label="Zwei Hände greifen im Laternenlicht nach Schmuggelware"></div><div class="form">
+  <h1>Hehlersache</h1><p style="font-size:20px">Ein Duellspiel um verdeckte Gebote. Diese Vorschau ist für Verlage und nur mit Zugangscode zu sehen.</p>
+  <form id="f"><label for="code">Zugangscode</label><input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    <label class="m"><input type="checkbox" id="merken" checked> Auf diesem Gerät angemeldet bleiben</label>
+    <button class="gold" id="los">Vorschau öffnen</button><p id="hinweis" role="alert" class="meldung" hidden></p></form>
+  <p class="f"><a href="impressum.html">Impressum</a> &nbsp; <a href="datenschutz.html">Datenschutz</a></p>
+</div></main></div>
+<noscript><p style="padding:24px">Für das Spiel muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="einstellung.js"></script><script src="zugang.js"></script>
+<script>
+const VERSION = 'b6cd55c765', $ = i => document.getElementById(i), P = Zugang.speicher;
+const TEXT = { unbekannt: 'Dieser Code passt nicht. Bitte prüfe die Schreibweise.', abgelaufen: 'Dieser Zugangscode ist abgelaufen. Ein neuer kommt auf Anfrage.', netz: 'Die Seite ist gerade nicht erreichbar. Bitte versuche es noch einmal.' };
+const sag = (t, f) => { $('hinweis').hidden = !t; $('hinweis').textContent = t || ''; $('hinweis').className = 'meldung' + (f ? ' fehler' : ''); };
+async function starte(k, sitz) {
+  const roh = Zugang.vonB64(k), hol = async (p, frisch) => new Uint8Array(await (await Zugang.lade(p, frisch)).arrayBuffer());
+  const [paket, stand, oeff] = await Promise.all([hol('inhalt/spiel.bin?v=' + VERSION).then(b => Zugang.auf(roh, b)).then(Zugang.auspacken), hol('daten/stand.bin', true).then(b => Zugang.aufJson(roh, b)), Zugang.lade('daten/oeffentlich.json', true).then(r => r.json())]);
+  const adressen = {}, adr = (n, d) => adressen[n] ||= URL.createObjectURL(new Blob([d.b], { type: d.typ }));
+  window.HS = { stand, oeffentlich: oeff, bild: n => paket[n] ? adr(n, paket[n]) : '', material: async n => adressen[n] || adr(n, { b: await Zugang.auf(roh, await hol(`inhalt/${n}.bin?v=${VERSION}`)), typ: 'application/pdf' }),
+    abmelden() { P.setz(localStorage, 'hs-zugang', null); P.setz(sessionStorage, 'hs-zugang', null); location.replace(location.pathname); }, admin: sitz?.token ? { speichern: aendern => Zugang.standSpeichern(sitz, aendern) } : null };
+  const st = document.createElement('style'); st.textContent = Zugang.text(paket['app.css'].b); document.head.append(st);
+  for (const n of ['symbole.js', 'regelwerk.js', 'vergleich.js', 'app.js']) { const s = document.createElement('script'); s.textContent = Zugang.text(paket[n].b); document.body.append(s); }
+}
+async function oeffne(abl, code) {
+  const z = await Zugang.zugang(), a = abl || await Zugang.ableiten(code, z), i = await Zugang.oeffnen(a, z);
+  if (code) P.setz($('merken').checked ? localStorage : sessionStorage, 'hs-zugang', a);
+  await starte(i.k);
+}
+$('f').onsubmit = async e => {
+  e.preventDefault(); $('los').disabled = true; sag('Einen Moment, die Vorschau wird entschlüsselt …');
+  try { await oeffne(null, $('code').value); } catch (x) { console.warn(x); sag(TEXT[x.message] || TEXT.netz, true); $('los').disabled = false; }
+};
+(async () => {
+  if (!crypto?.subtle) return sag('Dieser Browser ist zu alt für die Vorschau. Bitte einen aktuellen Browser verwenden.', true);
+  const h = new URLSearchParams(location.hash.slice(1)).get('code');
+  if (h) { history.replaceState(null, '', location.pathname); $('code').value = h; return $('f').requestSubmit(); }        // Einladungslink
+  const sitz = P.lies(sessionStorage, 'hs-admin'), a = P.lies(localStorage, 'hs-zugang') || P.lies(sessionStorage, 'hs-zugang');
+  if (!sitz && !a) return;
+  sag('Vorschau wird geöffnet …');
+  try { sitz ? await starte(sitz.k, sitz) : await oeffne(a); } catch (x) { console.warn(x); sag(TEXT[x.message] || TEXT.netz, true); if (TEXT[x.message] && x.message !== 'netz') P.setz(localStorage, 'hs-zugang', null); }
+})();
+</script>
+</body></html>
