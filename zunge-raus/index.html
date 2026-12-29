@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
+<title>Zunge raus!</title>
+<link rel="stylesheet" href="../stil.css">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:600;src:url(../schriften/baloo-2-latin-600-normal.woff2);font-display:swap}
+@font-face{font-family:"Baloo 2";font-weight:800;src:url(../schriften/baloo-2-latin-800-normal.woff2);font-display:swap}
+:root{color-scheme:light}
+body{background:#1d8a99;color:#fff;font-family:"Baloo 2",system-ui,sans-serif;font-weight:600;line-height:1.4}
+#tor{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(400px,1fr)}
+#tor .bild{background:url(titel.svg) center/cover}
+#tor .form{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:40px clamp(22px,5vw,76px)}
+#tor h1{font:800 clamp(48px,5.6vw,80px)/1 "Baloo 2",sans-serif;color:#ffd23f}
+#tor a{color:#fff}#tor .eck{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px;color:#ffd23f}
+#tor form{display:grid;gap:12px;margin-top:10px}
+#tor input[type=text]{font:600 21px "Baloo 2",sans-serif;min-height:58px;text-transform:uppercase;background:#fff;color:#0b2f38;border:3px solid #0b2f38;border-radius:14px}
+#tor .m{display:flex;gap:12px;align-items:center}
+#tor #los{font:800 21px "Baloo 2",sans-serif;background:#ffd23f;color:#0b2f38;border:0;border-radius:14px;min-height:58px}#tor #los:hover{background:#ffdf73}
+#tor .meldung{background:#0f6572;border-color:#ffd23f;border-radius:6px}#tor .fehler{border-color:#ff9db8}
+@media(max-width:860px){#tor{grid-template-columns:1fr;grid-template-rows:46vh auto}#tor .form{justify-content:start;padding-top:22px}}
+</style>
+</head>
+<body>
+<div id="app"><main id="tor"><div class="bild" role="img" aria-label="Ein Frosch am Teich streckt eine sehr lange Zunge heraus"></div><div class="form">
+  <a href="../">Alle Spiele von Benedict Gertz</a><h1>Zunge raus!</h1><p style="font-size:20px">Hungrige Frösche, saftige Käfer und eine Zunge, die Karte für Karte wächst. Wird sie lang genug, bevor das Ende kommt?</p>
+  <ul class="eck"><li>2 bis 5 Personen</li><li>ab 5 Jahren</li><li>Kinder-Kartenspiel</li></ul>
+  <p>Mit Zugangscode gibt es hier das spielbare digitale Spiel und die Anleitung.</p>
+  <form id="f"><label for="code">Zugangscode</label><input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    <label class="m"><input type="checkbox" id="merken" checked> Auf diesem Gerät angemeldet bleiben</label>
+    <button id="los">Spiel öffnen</button><p id="hinweis" role="alert" class="meldung" hidden></p></form>
+  <p><a href="../impressum.html">Impressum</a> &nbsp; <a href="../datenschutz.html">Datenschutz</a></p>
+</div></main></div>
+<noscript><p style="padding:24px">Für das Spiel muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../zugang.js?v=3"></script><script src="../tor.js?v=1"></script>
+<script>Tor({ spiel: 'zunge-raus', version: '29b98b2684', eigenesDesign: true });</script>
+</body></html>

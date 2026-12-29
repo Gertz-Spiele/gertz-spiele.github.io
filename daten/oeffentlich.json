@@ -15,6 +15,19 @@
    "bild": "hehlersache/szene.webp",
    "ausschnitt": "50% 30%",
    "sichtbar": true
+  },
+  {
+   "id": "zunge-raus",
+   "titel": "Zunge raus!",
+   "kurz": "Hungrige Frösche strecken Karte für Karte ihre Zunge heraus. Leg ihnen Tiere vor die Nase und hoffe, dass die Zunge lang genug wird, bevor das Zungenende kommt. Gegeneinander oder gemeinsam gegen den Storch.",
+   "personen": "2 bis 5",
+   "dauer": "",
+   "alter": "ab 5 Jahren",
+   "art": "Kinder-Kartenspiel mit Zockerfaktor",
+   "bild": "zunge-raus/titel.svg",
+   "ausschnitt": "center",
+   "stil": "hell",
+   "sichtbar": true
   }
  ]
 }

@@ -121,7 +121,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.kopie) {
     const links = c.spiele.map(id => [titel(id), `${adresse}${id}/#code=${c.code}`]), eins = links.length === 1;
     if (!links.length) return toast('Dieser Code ist für kein Spiel freigegeben.');
-    const t = b.dataset.kopie === 'link' ? links.map(l => l[1]).join('\n') : `Hier finden Sie ${eins ? `mein Spiel „${links[0][0]}“` : 'meine Spiele'} zum Ausprobieren:\n${links.map(l => eins ? l[1] : `${l[0]}: ${l[1]}`).join('\n')}\n\n${eins ? 'Der Link öffnet' : 'Die Links öffnen'} das Spiel direkt. Falls nach einem Code gefragt wird: ${c.code}${c.bis ? `\nDer Zugang ist bis zum ${datum(c.bis)} gültig.` : ''}\n\nSie können sofort im Browser spielen. Anleitung und Material finden Sie auf derselben Seite.\n\n${D.oeff.name}`;
+    const t = b.dataset.kopie === 'link' ? links.map(l => l[1]).join('\n') : `Hier finden Sie ${eins ? `mein Spiel „${links[0][0]}“` : 'meine Spiele'} zum Ausprobieren:\n${links.map(l => eins ? l[1] : `${l[0]}: ${l[1]}`).join('\n')}\n\n${eins ? 'Der Link öffnet das Spiel' : 'Die Links öffnen die Spiele'} direkt. Falls nach einem Code gefragt wird: ${c.code}${c.bis ? `\nDer Zugang ist bis zum ${datum(c.bis)} gültig.` : ''}\n\nSie können sofort im Browser spielen. Die Anleitung finden Sie auf derselben Seite.\n\n${D.oeff.name}`;
     try { await navigator.clipboard.writeText(t); toast('Kopiert.'); } catch (x) { prompt('Bitte kopieren:', t); }
   }
   if (b.dataset.spiele) { const f = M.querySelector(`[data-form="${b.dataset.spiele}"]`); f.hidden = !f.hidden; }

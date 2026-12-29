@@ -28,39 +28,6 @@
 </div></main></div>
 <noscript><p style="padding:24px">Für das Spiel muss JavaScript eingeschaltet sein.</p></noscript>
 <script src="../zugang.js?v=3"></script>
-<script>
-const VERSION = 'e1d32f6004', $ = i => document.getElementById(i), P = Zugang.speicher;
-const SPIEL = 'hehlersache', TEXT = { andere: 'Dieser Code gilt für ein anderes Spiel.', unbekannt: 'Dieser Code passt nicht. Bitte prüfe die Schreibweise.', abgelaufen: 'Dieser Zugangscode ist abgelaufen. Ein neuer kommt auf Anfrage.', netz: 'Die Seite ist gerade nicht erreichbar. Bitte versuche es noch einmal.' };
-const sag = (t, f) => { $('hinweis').hidden = !t; $('hinweis').textContent = t || ''; $('hinweis').className = 'meldung' + (f ? ' fehler' : ''); };
-async function starte(k, sitz) {
-  if (!k) throw Error('andere');
-  const roh = Zugang.vonB64(k), hol = async (p, frisch) => new Uint8Array(await (await Zugang.lade(SPIEL + '/' + p, frisch)).arrayBuffer());
-  const [paket, stand, oeff, entwuerfe] = await Promise.all([hol('inhalt/spiel.bin?v=' + VERSION).then(b => Zugang.auf(roh, b)).then(Zugang.auspacken), hol('daten/stand.bin', true).then(b => Zugang.aufJson(roh, b)), Zugang.lade('daten/oeffentlich.json', true).then(r => r.json()),
-    sitz ? hol('daten/entwuerfe.bin', true).then(b => Zugang.aufJson(Zugang.vonB64(sitz.a), b)) : []]);
-  const adressen = {}, adr = (n, d) => adressen[n] ||= URL.createObjectURL(new Blob([d.b], { type: d.typ }));
-  window.HS = { stand, entwuerfe, oeffentlich: oeff, bild: n => paket[n] ? adr(n, paket[n]) : '', material: async n => adressen[n] || adr(n, { b: await Zugang.auf(roh, await hol(`inhalt/${n}.bin?v=${VERSION}`)), typ: 'application/pdf' }),
-    abmelden() { P.setz(localStorage, 'hs-zugang', null); P.setz(sessionStorage, 'hs-zugang', null); location.replace(location.pathname); }, admin: sitz?.token ? { speichern: aendern => Zugang.spielSpeichern(sitz, SPIEL, aendern) } : null };
-  const st = document.createElement('style'); st.textContent = Zugang.text(paket['app.css'].b); document.head.append(st);
-  for (const n of ['symbole.js', 'regelwerk.js', 'vergleich.js', 'app.js']) { const s = document.createElement('script'); s.textContent = Zugang.text(paket[n].b); document.body.append(s); }
-}
-async function oeffne(abl, code) {
-  const z = await Zugang.zugang(), a = abl || await Zugang.ableiten(code, z), i = await Zugang.oeffnen(a, z);
-  if (code && i.spiele?.[SPIEL]) P.setz($('merken').checked ? localStorage : sessionStorage, 'hs-zugang', a);
-  if (!i.spiele?.[SPIEL]) throw Error('andere');
-  await starte(i.spiele[SPIEL]);
-}
-$('f').onsubmit = async e => {
-  e.preventDefault(); $('los').disabled = true; sag('Einen Moment, das Spiel wird geöffnet …');
-  try { await oeffne(null, $('code').value); } catch (x) { console.warn(x); sag(TEXT[x.message] || TEXT.netz, true); $('los').disabled = false; }
-};
-(async () => {
-  if (!crypto?.subtle) return sag('Dieser Browser ist zu alt für die Vorschau. Bitte einen aktuellen Browser verwenden.', true);
-  const h = new URLSearchParams(location.hash.slice(1)).get('code');
-  if (h) { history.replaceState(null, '', location.pathname); $('code').value = h; return $('f').requestSubmit(); }        // Einladungslink
-  const s0 = P.lies(sessionStorage, 'hs-admin'), sitz = s0?.spiele ? s0 : null, a = P.lies(localStorage, 'hs-zugang') || P.lies(sessionStorage, 'hs-zugang');
-  if (!sitz && !a) return;
-  sag('Spiel wird geöffnet …');
-  try { sitz ? await starte(sitz.spiele[SPIEL], sitz) : await oeffne(a); } catch (x) { console.warn(x); sag(TEXT[x.message] || TEXT.netz, true); if (['unbekannt', 'abgelaufen'].includes(x.message)) P.setz(localStorage, 'hs-zugang', null); }
-})();
-</script>
+<script src="../tor.js?v=1"></script>
+<script>Tor({ spiel: 'hehlersache', version: 'e1d32f6004' });</script>
 </body></html>
