@@ -14,10 +14,14 @@ const fehler = t => `<p class="meldung fehler" role="alert">${esc(t)}</p>`;
 const adresse = new URL('..', location.href).href.split('#')[0];
 
 /* Lädt den neuesten Stand direkt von GitHub (nicht erst nach dem Veröffentlichen) */
-async function laden() {
-  const zweig = await Z.pruefeToken(sitz.token), l = p => Z.lies(sitz.token, p, zweig);
-  const [c, s, o] = await Promise.all([l('daten/codes.bin'), l('daten/stand.bin'), l('daten/oeffentlich.json')]);
-  D = { codes: await Z.aufJson(Z.vonB64(sitz.a), c), stand: await Z.aufJson(Z.vonB64(sitz.k), s), oeff: JSON.parse(Z.text(o)) };
+async function laden(melde = () => {}) {
+  // Jeder Schritt meldet sich. So steht bei einem Fehler immer da, woran es lag.
+  const schritt = async (text, f) => { melde(text); try { return await f(); } catch (e) { console.warn(text, e); throw Error(`${text}: ${e.message || 'Fehler ' + (e.name || 'unbekannt')}`); } };
+  const zweig = await schritt('Schlüssel prüfen', () => Z.pruefeToken(sitz.token)), l = p => Z.lies(sitz.token, p, zweig);
+  const codes = await schritt('Code-Liste öffnen', async () => Z.aufJson(Z.vonB64(sitz.a), await l('daten/codes.bin')));
+  const stand = await schritt('Spiel-Einstellungen öffnen', async () => Z.aufJson(Z.vonB64(sitz.k), await l('daten/stand.bin')));
+  const oeff = await schritt('Impressum laden', async () => JSON.parse(Z.text(await l('daten/oeffentlich.json'))));
+  D = { codes, stand, oeff };
 }
 async function speichern(text, arbeit, knopf) {
   if (knopf) knopf.disabled = true; toast('Wird gespeichert …');
@@ -42,14 +46,17 @@ function anmelden(f) {
 }
 async function weiter() {
   if (!sitz.token) return verbinden();
-  M.innerHTML = '<p>Daten werden geladen …</p>';
-  try { await laden(); P.setz(sessionStorage, 'hs-admin', sitz); P.setz(localStorage, 'hs-admin-token', Z.zuB64(await Z.zu(Z.vonB64(sitz.a), Z.bytes(sitz.token)))); zeige(); }
-  catch (e) { console.warn(e); delete sitz.token; verbinden(e.message); }
+  M.innerHTML = '<h1>Verbindung wird geprüft</h1><p id="lauf" role="status" style="margin-top:14px"></p>';
+  try {
+    await laden(t => $('lauf').textContent = t + ' …');
+    P.setz(sessionStorage, 'hs-admin', sitz); P.setz(localStorage, 'hs-admin-token', Z.zuB64(await Z.zu(Z.vonB64(sitz.a), Z.bytes(sitz.token))));
+    zeige();
+  } catch (e) { console.warn(e); delete sitz.token; verbinden(e.message || 'Unbekannter Fehler (' + e.name + ')'); }
 }
 function verbinden(f) {
-  M.innerHTML = `<div style="max-width:720px"><h1>Mit GitHub verbinden</h1><p style="margin:10px 0 20px">Nur einmal pro Gerät nötig. Der Schlüssel darf ausschließlich in <b>${esc(Z.repo())}</b> schreiben und bleibt verschlüsselt in diesem Browser.</p>
+  M.innerHTML = `<div style="max-width:720px"><h1>Mit GitHub verbinden</h1>${f ? `<div style="margin:16px 0">${fehler(f)}</div>` : ''}<p style="margin:10px 0 20px">Nur einmal pro Gerät nötig. Der Schlüssel darf ausschließlich in <b>${esc(Z.repo())}</b> schreiben und bleibt verschlüsselt in diesem Browser.</p>
     <ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Schlüssel bei GitHub anlegen</a>. Als Namen zum Beispiel „Hehlersache Admin“ eintragen.</li><li>Bei „Resource owner“ <b>${esc(Z.repo().split('/')[0])}</b> wählen, bei „Expiration“ die gewünschte Laufzeit.</li><li>Bei „Repository access“ auf „Only select repositories“ und <b>${esc(Z.repo().split('/')[1])}</b> wählen.</li><li>Bei „Permissions“ die Berechtigung „Contents“ auf „Read and write“ stellen.</li><li>„Generate token“ drücken, kopieren und hier einfügen.</li></ol>
-    <form id="f" style="margin-top:24px"><label for="t">GitHub-Schlüssel</label><input id="t" type="password" autocomplete="off" required placeholder="github_pat_…"><div class="reihe"><button class="gold">Verbinden</button><button type="button" id="ab" class="leise">Abmelden</button></div>${f ? fehler(f) : ''}</form></div>`;
+    <form id="f" style="margin-top:24px"><label for="t">GitHub-Schlüssel</label><input id="t" type="password" autocomplete="off" required placeholder="github_pat_…"><div class="reihe"><button class="gold">Verbinden</button><button type="button" id="ab" class="leise">Abmelden</button></div></form></div>`;
   $('f').onsubmit = e => { e.preventDefault(); sitz.token = $('t').value.trim(); weiter(); }; $('ab').onclick = abmelden;
 }
 function abmelden() { P.setz(sessionStorage, 'hs-admin', null); sitz = null; anmelden(); }
