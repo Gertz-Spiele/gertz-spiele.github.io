@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
+<title>Vogelfutterzeit</title>
+<link rel="stylesheet" href="../stil.css">
+<style>
+@font-face{font-family:Nunito;font-weight:700;src:url(../schriften/nunito-latin-700-normal.woff2);font-display:swap}
+@font-face{font-family:Fredoka;font-weight:600;src:url(../schriften/fredoka-latin-600-normal.woff2);font-display:swap}
+:root{color-scheme:light}
+body{background:#24463b;color:#fff;font-family:Nunito,system-ui,sans-serif;font-weight:700;line-height:1.45}
+#tor{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(400px,1fr)}
+#tor .bild{background:url(szene.webp) center 60%/cover}
+#tor .form{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:40px clamp(22px,5vw,76px)}
+#tor h1{font:600 clamp(42px,4.8vw,70px)/1.05 Fredoka,sans-serif;color:#ffd27a}
+#tor a{color:#fff}#tor .eck{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px;color:#ffd27a}
+#tor form{display:grid;gap:12px;margin-top:10px}
+#tor input[type=text]{font:600 21px Nunito,sans-serif;min-height:58px;text-transform:uppercase;background:#fff;color:#1c2b22;border:3px solid #1c2b22;border-radius:14px}
+#tor .m{display:flex;gap:12px;align-items:center}
+#tor #los{font:600 21px Fredoka,sans-serif;background:#ffd27a;color:#1c2b22;border:0;border-radius:14px;min-height:58px}#tor #los:hover{background:#ffdc97}
+#tor .meldung{background:#19342c;border-color:#ffd27a;border-radius:6px}#tor .fehler{border-color:#ff9db8}
+@media(max-width:860px){#tor{grid-template-columns:1fr;grid-template-rows:46vh auto}#tor .form{justify-content:start;padding-top:22px}}
+</style>
+</head>
+<body>
+<div id="app"><main id="tor"><div class="bild" role="img" aria-label="Vögel sitzen auf einem Ast zwischen Wald, Wiese und Obstbäumen"></div><div class="form">
+  <a href="../">Alle Spiele von Benedict Gertz</a><h1>Vogelfutterzeit</h1><p style="font-size:20px">Finde das Lieblingsfutter unserer heimischen Vögel! Mit echtem Wissen über Vögel und ihre Welt.</p>
+  <ul class="eck"><li>2 bis 4 Personen</li><li>ca. 30 Minuten</li><li>ab 6 Jahren</li><li>Familienspiel</li></ul>
+  <p>Mit Zugangscode gibt es hier das spielbare digitale Spiel und die Anleitung.</p>
+  <form id="f"><label for="code">Zugangscode</label><input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    <label class="m"><input type="checkbox" id="merken" checked> Auf diesem Gerät angemeldet bleiben</label>
+    <button id="los">Spiel öffnen</button><p id="hinweis" role="alert" class="meldung" hidden></p></form>
+  <p><a href="../impressum.html">Impressum</a> &nbsp; <a href="../datenschutz.html">Datenschutz</a></p>
+</div></main></div>
+<noscript><p style="padding:24px">Für das Spiel muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../zugang.js?v=3"></script><script src="../tor.js?v=1"></script>
+<script>Tor({ spiel: 'vogelfutterzeit', version: 'b142884cba', eigenesDesign: true });</script>
+</body></html>

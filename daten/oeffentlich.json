@@ -28,6 +28,19 @@
    "ausschnitt": "center",
    "stil": "hell",
    "sichtbar": true
+  },
+  {
+   "id": "vogelfutterzeit",
+   "titel": "Vogelfutterzeit",
+   "kurz": "Flieg über Wald, Wiese, Dorf und Streuobstwiese und finde das Lieblingsfutter unserer heimischen Vögel. Drei Schwierigkeitsstufen und immer neue Spielfelder, mit echtem Wissen über Vögel und ihre Welt.",
+   "personen": "2 bis 4",
+   "dauer": "ca. 30 Minuten",
+   "alter": "ab 6 Jahren",
+   "art": "Familienspiel",
+   "bild": "vogelfutterzeit/titel.webp",
+   "ausschnitt": "center",
+   "stil": "fertig",
+   "sichtbar": true
   }
  ]
 }

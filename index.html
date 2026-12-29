@@ -61,7 +61,7 @@ fetch('daten/oeffentlich.json', { cache: 'no-store' }).then(r => r.json()).then(
   if (o.email) { document.getElementById('kontakt').hidden = false; document.getElementById('mail').href = 'mailto:' + o.email; }
   const zeile = (t, w) => w ? `<dt>${t}</dt><dd>${esc(w)}</dd>` : '';
   document.getElementById('spiele').innerHTML = o.spiele.filter(s => s.sichtbar).map(s => {
-    const url = encodeURIComponent(s.id) + '/', innen = `<b>${esc(s.titel)}</b><small>Benedict Gertz</small>`;
+    const url = encodeURIComponent(s.id) + '/', innen = s.stil === 'fertig' ? '' : `<b>${esc(s.titel)}</b><small>Benedict Gertz</small>`;
     return `<article class="spiel"><a class="schachtel ${s.bild ? '' : 'leer'} ${s.stil === 'hell' ? 'hell' : ''}" href="${url}" tabindex="-1" aria-hidden="true" ${s.bild ? `style="background-image:url(${esc(s.bild)});background-position:${esc(s.ausschnitt || 'center')}"` : ''}>${innen}</a>
       <div><h3>${esc(s.titel)}</h3><p>${esc(s.kurz)}</p><dl>${zeile('Personen', s.personen)}${zeile('Dauer', s.dauer)}${zeile('Alter', s.alter)}${zeile('Art', s.art)}</dl><a class="knopf auf" href="${url}">${esc(s.titel)} öffnen</a><span class="hinweis">Spielbar mit Zugangscode</span></div></article>`;
   }).join('') || '<p style="margin-top:24px">Hier erscheinen bald die ersten Spiele.</p>';
