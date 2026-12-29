@@ -46,22 +46,21 @@ const Zugang = (() => {
     return `${n}/${p || u.hostname}`;
   }
   async function gh(token, pfad, opt = {}) {
-    const { roh, ...o } = opt; let r;                           // roh: Datei unverändert statt als JSON holen
-    try { r = await fetch(`https://api.github.com/repos/${repo()}${pfad}`, { ...o, cache: 'no-store', headers: { Authorization: 'Bearer ' + token, Accept: roh ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' }, body: o.body && JSON.stringify(o.body) }); }
+    let r;
+    try { r = await fetch(`https://api.github.com/repos/${repo()}${pfad}`, { ...opt, cache: 'no-store', headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' }, body: opt.body && JSON.stringify(opt.body) }); }
     catch (e) { throw Error(`Keine Verbindung zu api.github.com. Blockiert vielleicht ein Werbeblocker oder Virenschutz die Seite? (${e.message || e.name})`); }
     if (r.status === 401) throw Error('GitHub nimmt den Schlüssel nicht an. Vielleicht ist er abgelaufen.');
     if (r.status === 404 && !pfad) throw Error(`GitHub findet ${repo()} mit diesem Schlüssel nicht. Stimmen „Resource owner“ und das ausgewählte Repository?`);
     if (r.status === 403 || r.status === 404) throw Error('Der GitHub-Schlüssel hat kein Schreibrecht für dieses Repository.');
     if (r.status === 409 || r.status === 422) throw Error('Gleichzeitig wurde etwas anderes gespeichert. Bitte noch einmal versuchen.');
     if (!r.ok) throw Error('GitHub antwortet gerade nicht. Bitte später noch einmal versuchen. (Fehler ' + r.status + ')');
-    return roh ? new Uint8Array(await r.arrayBuffer()) : r.json();
+    return r.json();
   }
   const pruefeToken = async t => { const r = await gh(t, ''); if (!r.permissions?.push) throw Error('Der GitHub-Schlüssel hat kein Schreibrecht für dieses Repository.'); return r.default_branch; };
-  /* Datei lesen: normaler Weg als JSON, sonst unverändert als Rohdatei */
-  async function lies(t, p, ref) {
-    try { const b = vonB64((await gh(t, `/contents/${p}?ref=${ref}`)).content.replace(/\s/g, '')); if (b.length) return b; } catch (e) { console.warn('Zweiter Weg für', p, e); }
-    return gh(t, `/contents/${p}?ref=${ref}`, { roh: true });
-  }
+  /* Datei lesen in zwei Schritten: erst die Kennung (sha), dann der Inhalt über git/blobs.
+     Achtung: Der Inhalt aus /contents ist für kleine verschlüsselte Dateien unbrauchbar.
+     GitHub hält sie manchmal für Text in fremder Schrift und wandelt sie um. git/blobs liefert sie unverändert. */
+  async function lies(t, p, ref) { const { sha } = await gh(t, `/contents/${p}?ref=${ref}`); return vonB64((await gh(t, '/git/blobs/' + sha)).content.replace(/\s/g, '')); }
   /* arbeit(lies) liefert { pfad: Bytes }. Alles landet in einem einzigen Commit. */
   async function speichere(t, text, arbeit) {
     const zweig = (await gh(t, '')).default_branch, kopf = (await gh(t, `/git/ref/heads/${zweig}`)).object.sha, c = await gh(t, `/git/commits/${kopf}`);
