@@ -1,8 +1,11 @@
 /* =====================================================================
    ZUGANG: Codes prüfen, Inhalte entschlüsseln, Änderungen speichern
    So funktioniert der Schutz: Alle Spieldateien liegen nur verschlüsselt
-   im Repository (AES-256). Der Schlüssel steckt in daten/zugang.json,
-   einmal pro Zugangscode verpackt. Ohne gültigen Code ist er wertlos.
+   im Repository (AES-256). Jedes Spiel hat einen eigenen Schlüssel.
+   daten/zugang.json enthält pro Zugangscode ein verschlossenes Päckchen
+   mit den Schlüsseln der freigegebenen Spiele. Ohne Code ist es wertlos.
+   Der Admin-Code öffnet stattdessen den Admin-Schlüssel (a), damit die
+   Code-Liste (codes.bin) und alle Spiel-Schlüssel (schluessel.bin).
    ===================================================================== */
 const Zugang = (() => {
   const S = crypto.subtle, enc = new TextEncoder(), dec = new TextDecoder();
@@ -41,7 +44,6 @@ const Zugang = (() => {
 
   /* ---------- GitHub: Dateien lesen und gemeinsam in einem Schritt speichern ---------- */
   function repo() {
-    if (window.REPO) return window.REPO;                        // eigene Domain: siehe einstellung.js
     const u = new URL(basis), n = u.hostname.replace('.github.io', ''), p = u.pathname.split('/').filter(Boolean)[0];
     return `${n}/${p || u.hostname}`;
   }
@@ -69,10 +71,19 @@ const Zugang = (() => {
     const baum = await gh(t, '/git/trees', { method: 'POST', body: { base_tree: c.tree.sha, tree } }), neu = await gh(t, '/git/commits', { method: 'POST', body: { message: text, tree: baum.sha, parents: [kopf] } });
     await gh(t, `/git/refs/heads/${zweig}`, { method: 'PATCH', body: { sha: neu.sha } });
   }
-  const standSpeichern = (sitz, aendern) => { let st; return speichere(sitz.token, 'Spiel-Einstellungen geändert', async lies => { st = await aufJson(vonB64(sitz.k), await lies('daten/stand.bin')); aendern(st); return { 'daten/stand.bin': await zuJson(vonB64(sitz.k), st) }; }).then(() => st); };
+  /* Fassungen eines Spiels speichern: freigegebene liegen in stand.bin (alle mit Code),
+     Entwürfe in entwuerfe.bin (nur mit Admin-Schlüssel lesbar) */
+  async function spielSpeichern(sitz, spiel, aendern) {
+    const k = vonB64(sitz.spiele[spiel]), a = vonB64(sitz.a), S1 = spiel + '/daten/stand.bin', E1 = spiel + '/daten/entwuerfe.bin'; let o;
+    await speichere(sitz.token, 'Spielfassungen geändert', async lies => {
+      o = { stand: await aufJson(k, await lies(S1)), entwuerfe: await aufJson(a, await lies(E1)) }; o.stand.varianten = o.stand.varianten || []; aendern(o);
+      return { [S1]: await zuJson(k, o.stand), [E1]: await zuJson(a, o.entwuerfe) };
+    });
+    return o;
+  }
 
   /* Paket: 4 Byte Länge, Verzeichnis als JSON, danach alle Dateien hintereinander */
   function auspacken(b) { const n = new DataView(b.buffer, b.byteOffset).getUint32(0), v = JSON.parse(dec.decode(b.subarray(4, 4 + n))), o = {}; let p = 4 + n; for (const d of v) { o[d.n] = { typ: d.typ, b: b.subarray(p, p + d.l) }; p += d.l; } return o; }
   const speicher = { lies: (s, k) => { try { return JSON.parse(s.getItem(k)); } catch (e) { return null; } }, setz: (s, k, v) => { try { v == null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  return { zuB64, vonB64, zufall, zu, auf, zuJson, aufJson, ableiten, eintrag, neuerCode, sauber, lade, zugang, oeffnen, repo, pruefeToken, lies, speichere, standSpeichern, auspacken, speicher, text: b => dec.decode(b), bytes: s => enc.encode(s) };
+  return { zuB64, vonB64, zufall, zu, auf, zuJson, aufJson, ableiten, eintrag, neuerCode, sauber, lade, zugang, oeffnen, repo, pruefeToken, lies, speichere, spielSpeichern, auspacken, speicher, text: b => dec.decode(b), bytes: s => enc.encode(s) };
 })();

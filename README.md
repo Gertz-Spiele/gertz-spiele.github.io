@@ -1,5 +1,5 @@
-# Hehlersache
+# Gertz-Spiele
 
-Geschützte Vorschau für Verlage. Die Inhalte sind verschlüsselt und nur mit Zugangscode lesbar.
+Brettspiel-Ideen und digitale Prototypen von Benedict Gertz, Spieleautor. Die Spielinhalte sind verschlüsselt und nur mit Zugangscode nutzbar.
 
 © Benedict Gertz. Alle Rechte vorbehalten.

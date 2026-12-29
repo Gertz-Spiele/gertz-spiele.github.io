@@ -1,5 +1,20 @@
 {
  "name": "Benedict Gertz",
  "anschrift": "",
- "email": ""
+ "email": "",
+ "ueber": "Ich erfinde Brett- und Kartenspiele, in denen es darauf ankommt, das Gegenüber zu durchschauen. Verdecktes Bieten ist mein Spezialgebiet. Hier zeige ich meine Ideen und Prototypen, viele davon digital spielbar.",
+ "spiele": [
+  {
+   "id": "hehlersache",
+   "titel": "Hehlersache",
+   "kurz": "Zwei Hehler, neun Waren, verdeckte Gebote: Beide bieten geheim auf dieselbe Beute. Wer blufft, das Gegenüber durchschaut und clever einlagert, gewinnt.",
+   "personen": "2",
+   "dauer": "30–40 Minuten",
+   "alter": "ab 10 Jahren",
+   "art": "Duellspiel mit verdecktem Bieten",
+   "bild": "hehlersache/szene.webp",
+   "ausschnitt": "50% 30%",
+   "sichtbar": true
+  }
+ ]
 }
